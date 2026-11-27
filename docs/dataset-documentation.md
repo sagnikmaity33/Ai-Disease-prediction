@@ -1,8 +1,9 @@
 # Dataset documentation
 
-This document describes the Phase 2 data lane for the local FedMed-AI prototype. All records
-are **synthetic**. The column names and value ranges follow the UCI Cleveland heart-disease
-schema, but no real patient record is used. Nothing here is clinically validated or diagnostic.
+This document describes the FedMed-AI data lanes. The default generated records are
+**synthetic** and follow the UCI Cleveland heart-disease schema. Phase 9 also supports an
+explicitly supplied local Pima CSV for research runs; no dataset is downloaded automatically.
+Nothing here is clinically validated or diagnostic.
 
 ## Scope and dependencies
 
@@ -10,6 +11,25 @@ The data lane lives in `backend/app/data/**` and uses only the Python standard l
 shared Pydantic schemas in `backend/app/schemas/**`. It deliberately does not depend on pandas,
 NumPy or scikit-learn, so it runs in the current scaffold virtual environment. Downstream model
 lanes may use the scientific dependencies declared in `pyproject.toml`.
+
+## Phase 9 research datasets
+
+`backend/app/research/datasets.py` provides an explicit research loader that is separate from the
+API dataset registry:
+
+- `synthetic`: deterministic rows generated from the configured seed and row count.
+- `pima`: a local CSV supplied through `--pima-csv` or `load_pima_csv(path)`.
+
+The Pima loader maps standard eight-feature/outcome headers to `pregnancies`, `glucose`,
+`blood_pressure`, `skin_thickness`, `insulin`, `bmi`, `diabetes_pedigree`, `age` and `target`.
+Zeros in glucose, blood pressure, skin thickness, insulin and BMI are treated as missing
+sentinels. The raw CSV SHA-256 hash is stored as dataset version/hash metadata, and the file is
+never downloaded or modified.
+
+`prepare_research_dataset()` creates the holdout before partitioning, fits median imputation on
+training rows only, rejects exact train/test and cross-client duplicates, and produces IID or
+label-skew client partitions with sample counts and class distributions. Pima data is not
+registered as an API dataset and no row content is sent to agents or the tracker.
 
 ## Feature contract
 
@@ -172,7 +192,8 @@ train-only scaling.
 
 ## Limitations
 
-- The dataset is simulated on one local machine; it is not real hospital data.
+- The default dataset is simulated on one local machine; it is not real hospital data.
+- The optional Pima CSV is supplied by the caller and is not a clinical validation cohort.
 - Non-IID behavior is deterministic label skew, not a clinical or temporal distribution shift.
 - FL clients are simulated partitions, not privacy-preserving integrations.
 - No performance metric is claimed here; all later metrics must be computed from real runs.

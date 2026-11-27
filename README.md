@@ -29,7 +29,14 @@ npm install
 npm run dev
 ```
 
-See `docs/architecture.md`, `docs/SPEC.md`, `docs/development-roadmap.md`, `docs/privacy-and-security.md`, `docs/limitations.md` and `docs/evaluation-methodology.md` for design, phase status and guardrails.
+See `docs/architecture.md`, `docs/SPEC.md`, `docs/development-roadmap.md`, `docs/privacy-and-security.md`, `docs/limitations.md`, `docs/evaluation-methodology.md`, `docs/experimental-design.md`, `docs/reproducibility.md` and `docs/agent-evaluation.md` for design, phase status and guardrails.
+
+Run the reproducible Phase 9 research suite:
+
+```bash
+.venv/bin/python -m backend.scripts.run_research_experiment \
+  --seeds 42 --rounds 1 --output-dir ./research_results
+```
 
 ## Multi-agent workflow
 
@@ -37,8 +44,8 @@ The parent/architect owns shared contracts, dependency files and integration. Th
 
 | Lane | Owns |
 | --- | --- |
-| data | `backend/app/data/**`, `backend/datasets/**`, `backend/scripts/prepare_dataset.py`, `partition_dataset.py`, `generate_demo_data.py`, `docs/dataset-documentation.md` |
-| model | `backend/app/ml/**`, `backend/app/federated/**`, `backend/app/monitoring/**`, `backend/scripts/run_baselines.py`, `run_federated_simulation.py`, `docs/ml-methodology.md`, `federated-learning.md`, `evaluation-methodology.md` |
+| data | `backend/app/data/**`, `backend/app/research/datasets.py`, `backend/datasets/**`, `docs/dataset-documentation.md` |
+| model | `backend/app/ml/**`, `backend/app/federated/**`, `backend/app/research/**`, `backend/app/monitoring/**`, `backend/scripts/run_research_experiment.py`, `docs/ml-methodology.md`, `docs/federated-learning.md`, `docs/evaluation-methodology.md`, `docs/experimental-design.md`, `docs/reproducibility.md`, `docs/agent-evaluation.md` |
 | app | `backend/app/api/**`, `backend/app/services/**`, `frontend/**` |
 
 `backend/app/agent/**`, `backend/app/schemas/**`, `backend/app/utils/**`, `pyproject.toml` and architecture docs are parent-owned until the contracts are stable.

@@ -68,14 +68,27 @@ for tracking without including prose fields.
 
 ## Tracking and persistence
 
-`MLflowTracker` reads `settings.mlflow_tracking_uri`. Only local filesystem paths and
-`file://` URIs are accepted; HTTP, database and databricks URIs are rejected before any
-MLflow call, so no network request is possible. When MLflow is installed the wrapper
-uses local MLflow runs; otherwise it writes JSON run records under the same directory.
+`MLflowTracker` reads `settings.mlflow_tracking_uri`. Local filesystem paths, local `file://`
+URIs and local `sqlite:///` URIs are accepted; HTTP, HTTPS, Databricks and remote database URIs
+are rejected before any MLflow call, so no network request is possible. When MLflow is installed
+the wrapper uses local MLflow runs; otherwise it writes JSON run records under the same local
+path. The default URI is `sqlite:///./mlflow.db`.
 
 `persist_model` writes JSON artifacts containing model state, parameters and metadata in
 `settings.artifacts_dir`. `load_model` restores any baseline, and `load_model_metadata`
 reads the shared `ModelMetadata` without loading model internals into reporting layers.
+
+## Phase 9 research layer
+
+`backend/app/research/**` adds reproducible E1-E6 experiments on top of the Phase 3 ML layer.
+E1 and E2 call the existing logistic/random-forest baselines and retain their own preprocessing.
+E3 uses the FL-compatible `FederatedModel` centrally so its architecture and fixed-bounds
+scaling match E4-E6. E4 trains each client independently; E5 and E6 run explicit stdlib FedAvg
+or a separately recorded Flower run.
+
+Results include dataset/content hashes, prepared hashes, seeds, client distributions,
+round history, execution mode and fallback metadata. Multi-seed summaries report values,
+mean and sample standard deviation. See `docs/experimental-design.md`.
 
 ## Testing
 

@@ -56,19 +56,23 @@ estimates computed on the shared test partition. Undefined metrics remain `None`
   record holdout metrics and parameters after every aggregation. It prefers the modern
   `ClientApp`/`ServerApp` simulation entry point and falls back to the legacy 1.x
   `start_simulation(client_fn=..., strategy=...)` call when needed.
-- `backend="auto"` (the default) uses Flower when available. If Flower is missing, has
-  the wrong major version or a simulation fails, the run falls back to the
+- The API flow historically uses `backend="auto"`, which attempts Flower when available. If
+  Flower is missing, has the wrong major version or a simulation fails, it falls back to the
   standard-library loop and records the reason in `fallback_reason`.
 - `backend="flower"` requires Flower and raises `FlowerUnavailable` instead of silently
-  changing engine. `backend="stdlib"` always uses the deterministic fallback.
+  changing engine. `backend="stdlib"` always uses the deterministic loop.
+- Phase 9 research runs default to explicit `stdlib`; `auto` is opt-in and always records the
+  actual execution mode and fallback reason.
 
-The fallback performs the same FedAvg arithmetic in the same client order, with the same
-derived seeds, so runs are reproducible in the minimal test environment.
+The stdlib loop mirrors the FedAvg arithmetic, client order and derived seeds so runs are
+reproducible in the minimal environment. This does not make a fallback run equivalent to a
+Flower run for reporting purposes; the execution path must be read from result metadata.
 
 ## Tracking and persistence
 
-`MLflowTracker` is used for every run. Only local paths and `file://` URIs are accepted;
-remote tracking servers are rejected before any MLflow call. When MLflow is installed,
+`MLflowTracker` is used for every run. Local paths, local `file://` URIs and local
+`sqlite:///` URIs are accepted; remote tracking servers and remote databases are rejected
+before any MLflow call. The default is `sqlite:///./mlflow.db`. When MLflow is installed,
 local MLflow runs are written; otherwise the tracker writes JSON run records under
 `mlflow_tracking_uri/fedmed_runs`. Logged values include configuration parameters,
 prefixed per-round metrics (global and per hospital), final holdout metrics and the

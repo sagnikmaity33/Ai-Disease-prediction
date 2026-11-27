@@ -12,6 +12,7 @@ Status is updated by the parent at the end of each phase. A phase is complete on
 | 6 | Full API routes, services, persistence, integration tests | complete | API/integration tests |
 | 7 | Dashboard pages consuming real APIs | complete | frontend build + API integration |
 | 8 | End-to-end run and documentation completion | complete | E2E test + acceptance checklist |
+| 9 | Research validation, E1-E6 experiments, reproducibility and agent evaluation | complete | research runner/validation tests + full `pytest`/`ruff` |
 
 ## Phase 1 decisions
 
@@ -36,4 +37,14 @@ Status is updated by the parent at the end of each phase. A phase is complete on
   - `GET /api/v1/monitoring` → `200`
 - Documentation completed: `privacy-and-security.md`, `limitations.md`, `evaluation-methodology.md`.
 - PyTorch is an optional CPU extra; the default install stays fast and all ML/FL paths have local fallbacks.
+
+## Phase 9 acceptance
+
+- Produced `docs/research-validation-audit.md` before implementation.
+- Added explicit synthetic/Pima research dataset loading with hashes, train-only imputation and leakage checks.
+- Added E1-E6 runner, multi-seed summaries, structured comparison report and local tracking metadata.
+- Added deterministic agent-output validation with critical/warning checks.
+- Added `backend/scripts/run_research_experiment.py` and reproducibility/experimental-design/agent-evaluation docs.
+- `pytest -q`: 79 passed, 1 dependency deprecation warning.
+- `ruff check backend`: no lint findings.
 
