@@ -27,8 +27,9 @@ def data_quality_agent(
     report = state.dataset_quality_report or {}
     rows = _as_int(report.get("row_count"))
     schema_valid = bool(report.get("schema_valid", True))
-    duplicates = _as_int(report.get("duplicate_rows"))
-    missing = report.get("missing_values")
+    duplicates = _as_int(report.get("duplicates"))
+    missing_total = _as_int(report.get("missing_values_total"))
+    invalid_total = _as_int(report.get("invalid_values_total"))
     findings: list[Finding] = []
     if not schema_valid:
         findings.append(
@@ -46,7 +47,7 @@ def data_quality_agent(
                 title="Duplicate rows detected",
                 severity=Severity.MEDIUM,
                 detail=f"{duplicates} duplicate rows were found in the dataset.",
-                evidence={"duplicate_rows": duplicates},
+                evidence={"duplicates": duplicates},
                 recommendation="Review deduplication settings in the data pipeline.",
             )
         )
@@ -61,8 +62,10 @@ def data_quality_agent(
             )
         )
     summary = f"Structured quality review completed for {rows} rows; schema_valid={schema_valid}."
-    if missing:
-        summary += " Missing-value checks were included in the structured report."
+    if missing_total or invalid_total:
+        summary += (
+            f" Missing={missing_total}, invalid={invalid_total} values were reported."
+        )
     return state.model_copy(
         update={
             "findings": [*state.findings, *findings],

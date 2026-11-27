@@ -5,7 +5,13 @@ from backend.app.utils.enums import WorkflowStatus
 
 def _reports(f1: float = 0.82) -> AgentReports:
     return AgentReports(
-        dataset_quality_report={"row_count": 3000, "schema_valid": True, "duplicate_rows": 0},
+        dataset_quality_report={
+            "row_count": 3000,
+            "schema_valid": True,
+            "duplicates": 0,
+            "missing_values_total": 0,
+            "invalid_values_total": 0,
+        },
         experiment_results={"metrics": {"accuracy": 0.84, "f1": f1}},
         client_metrics=[
             {"client_id": "hospital_a", "samples": 1000, "loss": 0.31, "metrics": {"f1": f1}},
