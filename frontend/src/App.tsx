@@ -1,52 +1,55 @@
-import { useEffect, useState } from "react"
-import { getHealth } from "./services/api"
-import type { HealthResponse } from "./types/api"
+import { useState } from "react"
+import "./styles.css"
+import { DatasetsView } from "./views/DatasetsView"
+import { ExperimentsView } from "./views/ExperimentsView"
+import { MonitoringView } from "./views/MonitoringView"
+import { OverviewView } from "./views/OverviewView"
+import { PredictionsView } from "./views/PredictionsView"
+import { ReportsView } from "./views/ReportsView"
+import { TrainingView } from "./views/TrainingView"
+
+type Tab = "overview" | "datasets" | "experiments" | "training" | "predictions" | "reports" | "monitoring"
+
+const TABS: { id: Tab; label: string }[] = [
+  { id: "overview", label: "Overview" },
+  { id: "datasets", label: "Datasets" },
+  { id: "experiments", label: "Experiments" },
+  { id: "training", label: "Training" },
+  { id: "predictions", label: "Predictions" },
+  { id: "reports", label: "Reports" },
+  { id: "monitoring", label: "Monitoring" },
+]
 
 export default function App() {
-  const [health, setHealth] = useState<HealthResponse | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(true)
-
-  useEffect(() => {
-    let active = true
-    getHealth()
-      .then((data) => {
-        if (active) setHealth(data)
-      })
-      .catch((reason: unknown) => {
-        if (active) setError(reason instanceof Error ? reason.message : "Backend unavailable")
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
-    return () => {
-      active = false
-    }
-  }, [])
+  const [tab, setTab] = useState<Tab>("overview")
 
   return (
-    <main style={{ fontFamily: "system-ui", padding: "2rem", maxWidth: "900px", margin: "0 auto" }}>
-      <h1>FedMed-AI</h1>
-      <p>Federated disease prediction with agentic AI — experimental prototype, not diagnostic.</p>
-      <section aria-live="polite">
-        <h2>Backend health</h2>
-        {loading && <p>Loading…</p>}
-        {error && <p role="alert">Error: {error}</p>}
-        {health && (
-          <dl>
-            <dt>Status</dt>
-            <dd>{health.status}</dd>
-            <dt>Application</dt>
-            <dd>{health.app_name}</dd>
-            <dt>Version</dt>
-            <dd>{health.version}</dd>
-            <dt>Database</dt>
-            <dd>{health.database}</dd>
-            <dt>Last checked</dt>
-            <dd>{health.timestamp}</dd>
-          </dl>
-        )}
-      </section>
-    </main>
+    <div className="app">
+      <header className="header">
+        <div>
+          <h1>FedMed-AI</h1>
+          <p className="subtitle">Federated disease prediction with agentic AI — experimental prototype, not diagnostic.</p>
+        </div>
+        <div className="header-meta">/api/v1</div>
+      </header>
+
+      <nav className="tabs" aria-label="Dashboard sections">
+        {TABS.map((t) => (
+          <button key={t.id} className={`tab ${tab === t.id ? "active" : ""}`} onClick={() => setTab(t.id)}>
+            {t.label}
+          </button>
+        ))}
+      </nav>
+
+      <main className="main">
+        {tab === "overview" && <OverviewView />}
+        {tab === "datasets" && <DatasetsView />}
+        {tab === "experiments" && <ExperimentsView />}
+        {tab === "training" && <TrainingView />}
+        {tab === "predictions" && <PredictionsView />}
+        {tab === "reports" && <ReportsView />}
+        {tab === "monitoring" && <MonitoringView />}
+      </main>
+    </div>
   )
 }
