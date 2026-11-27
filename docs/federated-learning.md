@@ -91,7 +91,7 @@ from backend.app.schemas.training import TrainingConfiguration
 settings = Settings(
     datasets_dir="./backend/datasets",
     artifacts_dir="./artifacts",
-    mlflow_tracking_uri="./mlruns",
+    mlflow_tracking_uri="sqlite:///./mlflow.db",
 )
 configuration = TrainingConfiguration(rounds=5, local_epochs=2, batch_size=32)
 

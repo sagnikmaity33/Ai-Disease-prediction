@@ -34,7 +34,7 @@ SQLite via SQLAlchemy 2.x. Tables for dataset metadata, experiments, training st
 
 ## Dependency generations
 
-Python 3.12; FastAPI/Pydantic 2.x/SQLAlchemy 2.x; PyTorch 2.x; scikit-learn 1.x; pandas 2.x/3.x; Flower 1.x; MLflow 3.x; LangGraph/LangChain 1.x; React 19; Vite 8; Recharts 3. Verify actual installed APIs before each phase.
+Python 3.12; FastAPI/Pydantic 2.x/SQLAlchemy 2.x; scikit-learn 1.x; pandas 2.x/3.x; Flower 1.x; MLflow 3.x; LangGraph/LangChain 1.x; React 19; Vite 8; Recharts 3. PyTorch 2.x is an optional CPU extra and ML/FL paths have deterministic fallbacks. Verify actual installed APIs before each phase.
 
 ## Prototype limitations
 

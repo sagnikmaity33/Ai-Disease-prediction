@@ -66,6 +66,15 @@ def flower_support() -> FlowerSupport:
             version=version or None,
             reason=f"Flower {version or 'unknown'} is unsupported; only 1.x is allowed",
         )
+    if getattr(flwr, "__file__", None):
+        try:
+            importlib.import_module("ray")
+        except Exception as exc:
+            return FlowerSupport(
+                available=False,
+                version=version,
+                reason=f"Flower simulation extras are not installed: {exc}",
+            )
     return FlowerSupport(available=True, version=version)
 
 

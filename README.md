@@ -10,6 +10,7 @@ This system is not a clinical product. All outputs are experimental and not diag
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
+pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<3.0"
 cp .env.example .env
 uvicorn backend.app.main:app --reload --port 8000
 ```
@@ -28,7 +29,7 @@ npm install
 npm run dev
 ```
 
-See `docs/architecture.md`, `docs/SPEC.md` and `docs/development-roadmap.md` for design and phase status.
+See `docs/architecture.md`, `docs/SPEC.md`, `docs/development-roadmap.md`, `docs/privacy-and-security.md`, `docs/limitations.md` and `docs/evaluation-methodology.md` for design, phase status and guardrails.
 
 ## Multi-agent workflow
 

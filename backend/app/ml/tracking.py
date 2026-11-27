@@ -17,7 +17,7 @@ from backend.app.utils.ids import new_id
 from backend.app.utils.timestamps import utc_now
 
 _TRACKING_RUNS_DIR = "fedmed_runs"
-_REMOTE_SCHEMES = {"http", "https", "databricks", "postgresql", "mysql", "sqlite"}
+_REMOTE_SCHEMES = {"http", "https", "databricks", "postgresql", "mysql"}
 
 
 @dataclass
@@ -46,6 +46,11 @@ def local_tracking_path(tracking_uri: str) -> Path:
         if parsed.netloc not in ("", "localhost"):
             raise ValueError(f"remote file tracking URIs are not allowed: {tracking_uri}")
         path = Path(unquote(parsed.path))
+    elif parsed.scheme == "sqlite":
+        if parsed.netloc:
+            raise ValueError(f"remote sqlite tracking URIs are not allowed: {tracking_uri}")
+        raw_path = unquote(parsed.path)
+        path = Path(raw_path[1:] if raw_path.startswith("/") else raw_path)
     elif parsed.scheme == "":
         path = Path(tracking_uri)
     else:
@@ -100,7 +105,10 @@ class MLflowTracker:
         mlflow = self._mlflow_module()
         if mlflow is None:
             raise ValueError("MLflow was requested but is not installed")
-        mlflow.set_tracking_uri(self.local_path.as_uri())
+        if self.tracking_uri.lower().startswith("sqlite:"):
+            mlflow.set_tracking_uri(f"sqlite:///{self.local_path}")
+        else:
+            mlflow.set_tracking_uri(self.local_path.as_uri())
         mlflow.set_experiment(experiment_name)
         native_run = mlflow.start_run(run_name=run_name)
         run.run_id = native_run.info.run_id

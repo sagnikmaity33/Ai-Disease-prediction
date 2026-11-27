@@ -35,3 +35,13 @@ def test_tracking_rejects_remote_uri():
 def test_file_uri_points_to_local_directory(tmp_path: Path):
     resolved = local_tracking_path((tmp_path / "mlruns").as_uri())
     assert resolved == (tmp_path / "mlruns").resolve()
+
+
+def test_local_sqlite_uri_points_to_local_database(tmp_path: Path):
+    resolved = local_tracking_path(f"sqlite:///{tmp_path / 'mlflow.db'}")
+    assert resolved == (tmp_path / "mlflow.db").resolve()
+
+
+def test_remote_sqlite_uri_is_rejected():
+    with pytest.raises(ValueError, match="remote sqlite tracking URIs"):
+        local_tracking_path("sqlite://db.example.test/mlflow.db")

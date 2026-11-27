@@ -15,7 +15,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./fedmed.db"
     artifacts_dir: Path = Path("./artifacts")
     datasets_dir: Path = Path("./backend/datasets")
-    mlflow_tracking_uri: str = "./mlruns"
+    mlflow_tracking_uri: str = "sqlite:///./mlflow.db"
 
     seed: int = 42
     num_clients: int = 3
