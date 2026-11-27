@@ -10,5 +10,6 @@ mlruns/
 fedmed.db
 data/raw/
 artifacts/
+backend/datasets/
 *.pkl
 *.joblib
