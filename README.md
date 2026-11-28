@@ -4,9 +4,12 @@ Federated disease prediction with agentic AI — a **local, experimental researc
 
 This system is not a clinical product. All outputs are experimental and not diagnostic.
 
+
+
 ## Quick start
 
 ```bash
+
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -14,6 +17,8 @@ pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.4,<
 cp .env.example .env
 uvicorn backend.app.main:app --reload --port 8000
 ```
+
+
 
 Health check: `GET http://127.0.0.1:8000/api/v1/health`
 
