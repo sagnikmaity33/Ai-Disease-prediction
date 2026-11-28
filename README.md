@@ -21,6 +21,8 @@ Run tests: `pytest`
 
 Lint: `ruff check backend`
 
+Full local setup and API endpoint walkthrough: `docs/local-setup-and-api-guide.md`.
+
 Frontend:
 
 ```bash
@@ -29,7 +31,7 @@ npm install
 npm run dev
 ```
 
-See `docs/architecture.md`, `docs/SPEC.md`, `docs/development-roadmap.md`, `docs/privacy-and-security.md`, `docs/limitations.md`, `docs/evaluation-methodology.md`, `docs/experimental-design.md`, `docs/reproducibility.md` and `docs/agent-evaluation.md` for design, phase status and guardrails.
+See `docs/architecture.md`, `docs/SPEC.md`, `docs/development-roadmap.md`, `docs/privacy-and-security.md`, `docs/limitations.md`, `docs/evaluation-methodology.md`, `docs/experimental-design.md`, `docs/reproducibility.md`, `docs/agent-evaluation.md` and `docs/local-setup-and-api-guide.md` for design, phase status, local setup and guardrails.
 
 Run the reproducible Phase 9 research suite:
 
