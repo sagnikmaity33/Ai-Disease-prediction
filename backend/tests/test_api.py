@@ -14,6 +14,11 @@ def test_openapi_includes_phase_six_routes(client):
         assert path in paths
 
 
+def test_openapi_includes_prediction_list_method(client):
+    methods = client.get("/openapi.json").json()["paths"]["/api/v1/predictions"]
+    assert "get" in methods
+
+
 def test_dataset_generate_and_quality(client):
     created = client.post("/api/v1/datasets/generate")
     assert created.status_code == 200
@@ -60,6 +65,13 @@ def test_prediction_and_monitoring(client):
     stored = client.get(f"/api/v1/predictions/{body['prediction_id']}")
     assert stored.status_code == 200
     assert "features" not in stored.json()
+
+    history = client.get("/api/v1/predictions")
+    assert history.status_code == 200
+    entries = history.json()
+    assert isinstance(entries, list)
+    assert body["prediction_id"] in [entry["id"] for entry in entries]
+    assert all("features" not in entry for entry in entries)
 
     monitoring = client.get("/api/v1/monitoring")
     assert monitoring.status_code == 200

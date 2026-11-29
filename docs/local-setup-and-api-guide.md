@@ -90,12 +90,14 @@ All paths are prefixed with `/api/v1` (`backend/app/api/router.py`).
 | `GET` | `/datasets` | none | `200`, list; creates the default dataset if needed |
 | `POST` | `/datasets/generate` | none | `200`, `DatasetMetadata` |
 | `GET` | `/datasets/{dataset_id}/quality` | path ID | `200`, `DataQualityReport` |
+| `GET` | `/datasets/{dataset_id}/partitions` | path ID | `200`, non-IID partition metadata |
 | `GET` | `/experiments` | none | `200`, list of experiments |
 | `POST` | `/experiments` | `ExperimentCreate` JSON | `201`, experiment with status `pending` |
 | `GET` | `/experiments/{experiment_id}` | path ID | `200`, experiment |
 | `POST` | `/experiments/{experiment_id}/run` | path ID | `200`, experiment with status `completed` or `failed` |
 | `GET` | `/experiments/{experiment_id}/metrics` | path ID | `200`, global/client metrics, rounds and comparisons |
 | `POST` | `/predictions` | `PredictionRequest` JSON | `200`, experimental prediction |
+| `GET` | `/predictions` | none | `200`, list of stored prediction records, newest first, without raw features |
 | `GET` | `/predictions/{prediction_id}` | path ID | `200`, stored prediction record without raw features |
 | `GET` | `/reports` | optional `?experiment_id=` | `200`, report records |
 | `POST` | `/reports/analyze` | `AgentAnalysisRequest` JSON | `200`, same workflow response as `/agents/analyze` |
@@ -172,6 +174,7 @@ PRED_ID=$(curl -sS -X POST "$BASE/predictions" \
 echo "prediction_id=$PRED_ID"
 
 curl -sS "$BASE/predictions/$PRED_ID" | python3 -m json.tool
+curl -sS "$BASE/predictions" | python3 -m json.tool
 curl -sS "$BASE/monitoring" | python3 -m json.tool
 ```
 
@@ -182,7 +185,7 @@ What to verify:
 - Metrics include `global_metrics`, `client_metrics`, `round_history` and `comparisons`.
 - Agent analysis returns `status` and may return `needs_revision` or `rejected` for weak results; this is a deterministic review outcome, not a model failure.
 - Reports are persisted and queryable by `experiment_id`.
-- Prediction response has `experimental: true` and `0 <= risk_probability <= 1`; the stored record contains no raw input features.
+- Prediction response has `experimental: true` and `0 <= risk_probability <= 1`; the stored record and history list contain no raw input features.
 - Monitoring report contains `performance_history` and explicit `limitations`.
 
 ## 6. Tests and the research runner
@@ -215,7 +218,7 @@ See `docs/reproducibility.md`, `docs/experimental-design.md` and `docs/agent-eva
 
 ## 7. Known limitations while testing
 
-- The dashboard has API bindings for routes that are **not implemented** in the backend: `GET /datasets/{id}/partitions`, `/training...`, `GET /predictions`, `/reports/experiment/{id}`, `/monitoring/drift` and `/monitoring/recommendations` (`frontend/src/services/api.ts`). Those views show 404/unavailable states; use the endpoint table above for real smoke tests.
+- The dashboard has API bindings for routes that are **not implemented** in the backend: `/training...`, `/reports/experiment/{id}`, `/monitoring/drift` and `/monitoring/recommendations` (`frontend/src/services/api.ts`). Those views show 404/unavailable states; use the endpoint table above for real smoke tests.
 - `PredictionRequest.include_agent_report` is accepted but currently ignored; `decision_support_report` is `null`.
 - Monitoring returns `drift: []`; no PSI/drift calculation is implemented.
 - The prediction service trains on the full supplied dataset, including holdout rows. Do not use it as a research benchmark; use the research runner for comparable evaluation.
