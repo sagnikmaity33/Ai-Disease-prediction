@@ -1,9 +1,16 @@
-from fastapi import APIRouter, Depends
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.app.api.deps import get_db
+from backend.app.config import get_settings
+from backend.app.data import FEATURE_NAMES, TARGET_COLUMN, load_dataset_rows
+from backend.app.db.models import DatasetRecord
+from backend.app.research.datasets import _partition, _split_rows
 from backend.app.schemas.dataset import DataQualityReport, DatasetMetadata
 from backend.app.services.experiments import ensure_dataset, get_quality_report, list_datasets
+from backend.app.utils.enums import PartitionStrategy
 
 router = APIRouter()
 
@@ -23,18 +30,6 @@ def generate_dataset_route(db: Session = Depends(get_db)) -> DatasetMetadata:
 @router.get("/{dataset_id}/quality", response_model=DataQualityReport)
 def dataset_quality_route(dataset_id: str, db: Session = Depends(get_db)) -> DataQualityReport:
     return get_quality_report(db, dataset_id)
-
-
-from datetime import datetime, timezone
-from fastapi import Depends, HTTPException
-from sqlalchemy.orm import Session
-
-from backend.app.api.deps import get_db
-from backend.app.config import get_settings
-from backend.app.data import FEATURE_NAMES, TARGET_COLUMN, load_dataset_rows
-from backend.app.db.models import DatasetRecord
-from backend.app.research.datasets import _partition, _split_rows
-from backend.app.utils.enums import PartitionStrategy
 
 
 @router.get("/{dataset_id}/partitions")
@@ -74,6 +69,6 @@ def get_dataset_partitions(dataset_id: str, db: Session = Depends(get_db)) -> di
         "test_size": 0.2,
         "held_out_samples": len(test),
         "clients": clients,
-        "algorithm": "dirichlet-rate-skewed-stratified",
-        "created_at": datetime.now(timezone.utc).isoformat(),
+        "algorithm": "rate-shifted-stratified-non-iid",
+        "created_at": datetime.now(UTC).isoformat(),
     }
