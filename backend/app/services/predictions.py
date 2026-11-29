@@ -65,10 +65,19 @@ def predict(
     )
 
 
+def list_predictions(db: Session) -> list[PredictionRecordSchema]:
+    records = db.query(PredictionRecord).order_by(PredictionRecord.created_at.desc()).all()
+    return [_to_prediction_record(record) for record in records]
+
+
 def get_prediction(db: Session, prediction_id: str) -> PredictionRecordSchema:
     record = db.get(PredictionRecord, prediction_id)
     if record is None:
         raise NotFoundError(f"Unknown prediction: {prediction_id}")
+    return _to_prediction_record(record)
+
+
+def _to_prediction_record(record: PredictionRecord) -> PredictionRecordSchema:
     return PredictionRecordSchema(
         id=record.id,
         model_id=record.model_id,
@@ -125,4 +134,4 @@ def _explanation(model: BaselineModel, vector: list[float]) -> PredictionExplana
     )
 
 
-__all__ = ["ReportType", "get_prediction", "predict"]
+__all__ = ["ReportType", "get_prediction", "list_predictions", "predict"]
